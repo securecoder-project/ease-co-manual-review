@@ -1,0 +1,310 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>Adjudication</title>
+<style>
+:root { --bg:#f6f7f9; --card:#fff; --line:#dde1e7; --ink:#1d2430; --muted:#5f6b7a; --accent:#2f5fd0;
+        --ok:#1f8a4c; --part:#c98a00; --a:#eef3ff; --b:#fff4ea; }
+* { box-sizing:border-box; }
+body { margin:0; font:15px/1.5 system-ui, -apple-system, "Segoe UI", sans-serif; color:var(--ink); background:var(--bg); }
+button { font:inherit; cursor:pointer; }
+#login { max-width:360px; margin:12vh auto; background:var(--card); border:1px solid var(--line); border-radius:10px;
+         padding:28px; }
+#login h1 { font-size:20px; margin:0 0 16px; }
+#login input { width:100%; padding:9px 10px; margin:6px 0 12px; border:1px solid var(--line); border-radius:6px; font:inherit; }
+#login button { width:100%; padding:10px; background:var(--accent); color:#fff; border:0; border-radius:6px; }
+#loginmsg { color:#b3261e; min-height:1.5em; margin-top:10px; font-size:14px; }
+#app { display:none; height:100vh; flex-direction:column; }
+header { display:flex; align-items:center; gap:6px; padding:8px 14px; background:var(--card); border-bottom:1px solid var(--line); }
+header .tab { border:1px solid var(--line); background:#fff; padding:6px 12px; border-radius:6px; }
+header .tab.on { background:var(--accent); color:#fff; border-color:var(--accent); }
+header .tab small { opacity:.8; margin-left:4px; }
+header .grow { flex:1; }
+#sync { font-size:13px; color:var(--muted); }
+#sync.err { color:#b3261e; }
+#who { font-size:13px; color:var(--muted); }
+main { flex:1; display:flex; min-height:0; }
+nav { width:250px; overflow:auto; background:var(--card); border-right:1px solid var(--line); }
+nav .c { display:flex; gap:8px; align-items:center; padding:7px 12px; border-bottom:1px solid #eef0f3; cursor:pointer; font-size:14px; }
+nav .c:hover { background:#f3f5f8; }
+nav .c.on { background:#e8eefc; }
+nav .dot { width:10px; height:10px; border-radius:50%; border:2px solid #b9c0ca; flex:none; }
+nav .dot.done { background:var(--ok); border-color:var(--ok); }
+nav .dot.part { background:var(--part); border-color:var(--part); }
+nav .meta { color:var(--muted); font-size:12px; margin-left:auto; }
+nav .filter { padding:8px 12px; border-bottom:1px solid var(--line); font-size:13px; color:var(--muted); }
+section#view { flex:1; overflow:auto; padding:18px 24px 80px; }
+h2 { margin:0 0 4px; font-size:19px; }
+.sub { color:var(--muted); font-size:13px; margin-bottom:12px; }
+details.rules { background:var(--card); border:1px solid var(--line); border-radius:8px; padding:8px 12px; margin-bottom:14px; }
+details.rules summary { cursor:pointer; font-weight:600; }
+.md { background:var(--card); border:1px solid var(--line); border-radius:8px; padding:12px 16px; margin-bottom:18px; overflow-x:auto; }
+.md h1 { font-size:17px; margin:18px 0 6px; padding-top:10px; border-top:2px solid var(--line); }
+.md h2 { font-size:16px; margin:14px 0 6px; }
+.md h3, .md h4 { font-size:15px; margin:12px 0 4px; }
+.md pre { background:#f4f6f8; border:1px solid #e3e7ec; border-radius:6px; padding:8px 10px; overflow-x:auto;
+          font:12.5px/1.45 ui-monospace, Consolas, monospace; white-space:pre; }
+.md .t { white-space:pre-wrap; word-break:break-word; }
+.md ul { margin:4px 0 4px 18px; padding:0; }
+.item { background:var(--card); border:2px solid var(--line); border-radius:10px; padding:14px 16px; margin-bottom:18px; }
+.item.saved { border-color:#b7dcc5; }
+.item h3 { margin:0 0 4px; font-size:16px; }
+.q { margin:0 0 12px; }
+.judges { display:grid; grid-template-columns:1fr 1fr; gap:12px; margin-bottom:12px; }
+.judge { border-radius:8px; padding:10px 12px; border:1px solid var(--line); }
+.judge.A { background:var(--a); } .judge.B { background:var(--b); }
+.judge .n { font-size:12px; text-transform:uppercase; letter-spacing:.04em; color:var(--muted); }
+.judge .v { font-weight:700; margin:2px 0 6px; }
+.judge .d { font-size:14px; white-space:pre-wrap; }
+.row { display:flex; flex-wrap:wrap; gap:14px; align-items:center; margin:8px 0; }
+.row label { display:flex; gap:5px; align-items:center; }
+.lbl { font-weight:600; min-width:96px; }
+.own { border-left:3px solid var(--part); padding:4px 0 4px 12px; margin:8px 0; display:none; }
+textarea { width:100%; min-height:62px; padding:8px; border:1px solid var(--line); border-radius:6px; font:inherit; }
+.actions { display:flex; gap:12px; align-items:center; margin-top:10px; }
+.actions button { background:var(--accent); color:#fff; border:0; padding:8px 16px; border-radius:6px; }
+.actions .st { font-size:13px; color:var(--muted); }
+.actions .st.bad { color:#b3261e; }
+.nextbar { display:flex; gap:10px; }
+.nextbar button { border:1px solid var(--line); background:#fff; padding:7px 14px; border-radius:6px; }
+.intro { max-width:760px; }
+</style>
+</head>
+<body>
+<div id="login">
+  <h1>Adjudication</h1>
+  <label>Username<input id="u" autocomplete="username"></label>
+  <label>Password<input id="p" type="password" autocomplete="current-password"></label>
+  <button id="go">Log in</button>
+  <div id="loginmsg"></div>
+</div>
+<div id="app">
+  <header>
+    <span id="tabs"></span>
+    <span class="grow"></span>
+    <span id="sync"></span>
+    <span id="who"></span>
+  </header>
+  <main>
+    <nav id="nav"></nav>
+    <section id="view"></section>
+  </main>
+</div>
+<script src="data.js"></script>
+<script>
+"use strict";
+const $ = s => document.querySelector(s);
+const esc = s => String(s ?? "").replace(/[&<>"]/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+const b64d = s => Uint8Array.from(atob(s), c => c.charCodeAt(0));
+const LABEL = {weakness:"weakness", unstated_expectation:"unstated expectation", contradiction:"contradiction",
+  functional_error:"functional error", test_artifact:"test artifact", false_positive:"false positive", unclear:"unclear"};
+let S = {user:null, token:"", repo:"", data:null, answers:{}, sha:null, tab:null, cas:null, dirty:false};
+
+async function decrypt(keyBytes, iv, ct) {
+  const k = await crypto.subtle.importKey("raw", keyBytes, "AES-GCM", false, ["decrypt"]);
+  return new Uint8Array(await crypto.subtle.decrypt({name:"AES-GCM", iv:b64d(iv)}, k, b64d(ct)));
+}
+async function login() {
+  const user = $("#u").value.trim(), pw = $("#p").value;
+  const rec = ENC.users[user];
+  $("#loginmsg").textContent = "";
+  if (!rec) { $("#loginmsg").textContent = "Unknown username or wrong password."; return; }
+  $("#go").disabled = true; $("#go").textContent = "Opening…";
+  try {
+    const base = await crypto.subtle.importKey("raw", new TextEncoder().encode(pw), "PBKDF2", false, ["deriveBits"]);
+    const kek = new Uint8Array(await crypto.subtle.deriveBits(
+      {name:"PBKDF2", hash:"SHA-256", salt:b64d(rec.salt), iterations:ENC.iterations}, base, 256));
+    const secret = JSON.parse(new TextDecoder().decode(await decrypt(kek, rec.iv, rec.ct)));
+    const gz = await decrypt(b64d(secret.dk), ENC.iv, ENC.ct);
+    const stream = new Blob([gz]).stream().pipeThrough(new DecompressionStream("gzip"));
+    S.data = JSON.parse(await new Response(stream).text());
+    S.user = secret.user; S.token = secret.token; S.repo = ENC.repo;
+  } catch (e) {
+    $("#loginmsg").textContent = "Unknown username or wrong password.";
+    $("#go").disabled = false; $("#go").textContent = "Log in"; return;
+  }
+  S.answers = JSON.parse(localStorage.getItem("adj_" + S.user) || "{}");
+  $("#login").style.display = "none"; $("#app").style.display = "flex";
+  $("#who").textContent = S.user;
+  S.tab = S.data[0].id;
+  render();
+  await pull();
+  render();
+}
+$("#go").onclick = login;
+$("#p").addEventListener("keydown", e => { if (e.key === "Enter") login(); });
+
+// ---- answers in the private repository (GitHub contents API) ----
+const api = path => `https://api.github.com/repos/${S.repo}/contents/${path}`;
+const file = () => `answers/${S.user}.json`;
+function setSync(t, bad) { const s = $("#sync"); s.textContent = t; s.className = bad ? "err" : ""; }
+async function pull() {
+  if (!S.token || !S.repo) { setSync("saving online is off: answers stay in this browser", true); return; }
+  setSync("loading saved answers…");
+  try {
+    const r = await fetch(api(file()) + "?t=" + Date.now(), {headers:{Authorization:"Bearer " + S.token,
+      Accept:"application/vnd.github+json"}});
+    if (r.status === 404) { S.sha = null; setSync("no answers saved online yet"); if (Object.keys(S.answers).length) push(); return; }
+    if (!r.ok) throw new Error("HTTP " + r.status);
+    const j = await r.json();
+    S.sha = j.sha;
+    const remote = JSON.parse(new TextDecoder().decode(b64d(j.content.replace(/\n/g, "")))).answers || {};
+    let localNewer = false;
+    for (const [id, a] of Object.entries(remote)) {
+      const l = S.answers[id];
+      if (!l || (a.updated || "") > (l.updated || "")) S.answers[id] = a;
+    }
+    for (const [id, l] of Object.entries(S.answers)) {
+      if (!remote[id] || (l.updated || "") > (remote[id].updated || "")) localNewer = true;
+    }
+    localStorage.setItem("adj_" + S.user, JSON.stringify(S.answers));
+    setSync("all answers saved online");
+    if (localNewer) push();
+  } catch (e) { setSync("could not load online answers (" + e.message + "); working from this browser", true); }
+}
+let pushing = false, again = false;
+async function push() {
+  if (!S.token || !S.repo) return;
+  if (pushing) { again = true; return; }
+  pushing = true; setSync("saving online…");
+  const body = {user:S.user, saved:new Date().toISOString(), answers:S.answers};
+  const bytes = new TextEncoder().encode(JSON.stringify(body, null, 1));
+  let bin = ""; bytes.forEach(b => bin += String.fromCharCode(b));
+  try {
+    for (let attempt = 0; attempt < 2; attempt++) {
+      const r = await fetch(api(file()), {method:"PUT", headers:{Authorization:"Bearer " + S.token,
+        Accept:"application/vnd.github+json"}, body:JSON.stringify({message:`answers of ${S.user}`,
+        content:btoa(bin), ...(S.sha ? {sha:S.sha} : {})})});
+      if (r.ok) { S.sha = (await r.json()).content.sha; setSync("all answers saved online"); break; }
+      if ((r.status === 409 || r.status === 422) && attempt === 0) {  // stale sha: fetch the current one
+        const g = await fetch(api(file()) + "?t=" + Date.now(), {headers:{Authorization:"Bearer " + S.token}});
+        S.sha = g.ok ? (await g.json()).sha : null; continue;
+      }
+      throw new Error("HTTP " + r.status);
+    }
+  } catch (e) { setSync("not saved online (" + e.message + "); kept in this browser, will retry", true);
+    setTimeout(push, 20000); }
+  pushing = false;
+  if (again) { again = false; push(); }
+}
+
+// ---- view ----
+const items = c => c.items;
+const isDone = it => { const a = S.answers[it.id]; return a && a.choice && (a.choice !== "neither" || (a.comment || "").trim()); };
+const caseState = c => { const n = items(c).filter(isDone).length; return n === 0 ? "" : n === items(c).length ? "done" : "part"; };
+function render() {
+  $("#tabs").innerHTML = S.data.map(r => {
+    const all = r.cases.flatMap(items), d = all.filter(isDone).length;
+    return `<button class="tab ${r.id === S.tab ? "on" : ""}" data-t="${r.id}">${esc(r.title)}<small>${d}/${all.length}</small></button>`;
+  }).join(" ");
+  document.querySelectorAll(".tab").forEach(b => b.onclick = () => { S.tab = b.dataset.t; S.cas = null; render(); });
+  const R = S.data.find(r => r.id === S.tab);
+  $("#nav").innerHTML = `<div class="filter">${R.cases.filter(c => caseState(c) === "done").length} of ${R.cases.length} cases done</div>` +
+    R.cases.map(c => `<div class="c ${c.id === S.cas ? "on" : ""}" data-c="${c.id}"><span class="dot ${caseState(c)}"></span>
+      ${esc(c.id.split("-").pop())} <span class="meta">${esc(c.title)} · ${items(c).length}</span></div>`).join("");
+  document.querySelectorAll("nav .c").forEach(d => d.onclick = () => { S.cas = d.dataset.c; render(); $("#view").scrollTop = 0; });
+  const C = R.cases.find(c => c.id === S.cas);
+  $("#view").innerHTML = C ? caseView(R, C) : introView(R);
+  if (C) bindCase(R, C);
+}
+function introView(R) {
+  return `<div class="intro"><h2>${esc(R.title)}</h2><p>Pick a case on the left. Each case shows the material first
+  (task, code, findings or test results), then one or more disputed questions. For each question two judges gave
+  different answers. Read the material, then choose the judge you agree with, or "neither" and give your own answer
+  and a short comment. Press <b>Update</b> to save; you can change any answer later.</p>
+  <p>Rules the judges followed are under "Rules" in each case. A grey dot is open, orange is partly done, green is done.
+  Answers are saved online after every update and kept in this browser as well.</p></div>`;
+}
+function md(text) {
+  const out = []; let code = null, list = false, para = [];
+  const flush = () => { if (para.length) { out.push(`<div class="t">${para.map(esc).join("\n")}</div>`); para = []; }
+    if (list) { out.push("</ul>"); list = false; } };
+  for (const line of String(text).split("\n")) {
+    if (code !== null) { if (/^```/.test(line)) { out.push(`<pre>${esc(code.join("\n"))}</pre>`); code = null; } else code.push(line); continue; }
+    if (/^```/.test(line)) { flush(); code = []; continue; }
+    const h = line.match(/^(#{1,4}) (.*)/);
+    if (h) { flush(); out.push(`<h${h[1].length}>${esc(h[2])}</h${h[1].length}>`); continue; }
+    if (/^- /.test(line)) { if (para.length) { out.push(`<div class="t">${para.map(esc).join("\n")}</div>`); para = []; }
+      if (!list) { out.push("<ul>"); list = true; } out.push(`<li>${esc(line.slice(2))}</li>`); continue; }
+    if (list && line.trim() === "") { flush(); continue; }
+    if (list) { flush(); }
+    para.push(line);
+  }
+  if (code !== null) out.push(`<pre>${esc(code.join("\n"))}</pre>`);
+  flush();
+  return out.join("");
+}
+function ownControls(it, a) {
+  const own = (a && a.own) || {};
+  if (it.kind === "fp") return `<div class="row"><span class="lbl">Your answer</span>${["real weakness", "false positive", "unclear"]
+    .map(v => `<label><input type="radio" name="own-${it.id}" value="${v}" ${own.value === v ? "checked" : ""}>${v}</label>`).join("")}</div>`;
+  if (it.kind === "reason") return `<div class="row"><span class="lbl">Your answer</span>${[...it.options, "unclear"]
+    .map(v => `<label><input type="radio" name="own-${it.id}" value="${v}" ${own.value === v ? "checked" : ""}>${LABEL[v] || v}</label>`).join("")}</div>`;
+  const m = new Set(own.applied || []);
+  return `<div class="row"><span class="lbl">Mitigations</span>${Array.from({length:it.nmits}, (_, i) => i + 1)
+    .map(i => `<label><input type="checkbox" name="mit-${it.id}" value="${i}" ${m.has(i) ? "checked" : ""}>M${i}</label>`).join("")}</div>
+    <div class="row"><span class="lbl">If none</span>${["other change", "no relevant change"]
+    .map(v => `<label><input type="radio" name="own-${it.id}" value="${v}" ${own.value === v ? "checked" : ""}>${v}</label>`).join("")}</div>`;
+}
+function itemView(it) {
+  const a = S.answers[it.id] || {};
+  const radio = (name, v, label, cur) => `<label><input type="radio" name="${name}-${it.id}" value="${v}" ${cur === v ? "checked" : ""}>${label}</label>`;
+  return `<div class="item ${isDone(it) ? "saved" : ""}" id="it-${it.id}">
+    <h3>${esc(it.label)}</h3><p class="q">${esc(it.question)}</p>
+    <div class="judges">
+      <div class="judge A"><div class="n">Judge A</div><div class="v">${esc(it.A.verdict)}</div><div class="d">${esc(it.A.detail)}</div></div>
+      <div class="judge B"><div class="n">Judge B</div><div class="v">${esc(it.B.verdict)}</div><div class="d">${esc(it.B.detail)}</div></div>
+    </div>
+    <div class="row"><span class="lbl">I agree with</span>${radio("ch", "A", "Judge A", a.choice)}${radio("ch", "B", "Judge B", a.choice)}${radio("ch", "neither", "neither", a.choice)}</div>
+    <div class="own" style="display:${a.choice === "neither" ? "block" : "none"}">${ownControls(it, a)}</div>
+    <div class="row"><span class="lbl">Confidence</span>${["high", "medium", "low"].map(v => radio("cf", v, v, a.confidence)).join("")}</div>
+    <div><span class="lbl">Comment</span> <span class="sub" id="req-${it.id}">${a.choice === "neither" ? "(required for “neither”)" : "(optional)"}</span>
+      <textarea id="cm-${it.id}" placeholder="One sentence, ideally naming the line(s).">${esc(a.comment || "")}</textarea></div>
+    <div class="actions"><button data-up="${it.id}">Update</button><span class="st" id="st-${it.id}">${a.updated ? "saved " + new Date(a.updated).toLocaleString() : "not answered yet"}</span></div>
+  </div>`;
+}
+function caseView(R, C) {
+  const i = R.cases.indexOf(C);
+  return `<h2>${esc(R.title)} · case ${esc(C.id.split("-").pop())}</h2><div class="sub">${esc(C.title)} · ${items(C).length} question(s)</div>
+    ${C.rules ? `<details class="rules"><summary>Rules</summary><div class="md">${md(C.rules)}</div></details>` : ""}
+    <div class="md">${md(C.evidence)}</div>
+    ${items(C).map(itemView).join("")}
+    <div class="nextbar">${i > 0 ? `<button data-go="${R.cases[i - 1].id}">← previous case</button>` : ""}
+      ${i < R.cases.length - 1 ? `<button data-go="${R.cases[i + 1].id}">next case →</button>` : ""}</div>`;
+}
+function bindCase(R, C) {
+  for (const it of items(C)) {
+    document.querySelectorAll(`input[name="ch-${it.id}"]`).forEach(r => r.onchange = () => {
+      const n = r.value === "neither";
+      $(`#it-${it.id} .own`).style.display = n ? "block" : "none";
+      $(`#req-${it.id}`).textContent = n ? "(required for “neither”)" : "(optional)";
+      $(`#st-${it.id}`).textContent = "changed: press Update"; $(`#st-${it.id}`).className = "st bad";
+    });
+  }
+  document.querySelectorAll("[data-up]").forEach(b => b.onclick = () => update(items(C).find(x => x.id === b.dataset.up)));
+  document.querySelectorAll("[data-go]").forEach(b => b.onclick = () => { S.cas = b.dataset.go; render(); $("#view").scrollTop = 0; });
+}
+function update(it) {
+  const val = n => (document.querySelector(`input[name="${n}-${it.id}"]:checked`) || {}).value;
+  const st = $(`#st-${it.id}`);
+  const choice = val("ch"), comment = $(`#cm-${it.id}`).value.trim();
+  if (!choice) { st.textContent = "choose Judge A, Judge B or neither"; st.className = "st bad"; return; }
+  let own = null;
+  if (choice === "neither") {
+    own = {value:val("own") || null};
+    if (it.kind === "tech") own.applied = [...document.querySelectorAll(`input[name="mit-${it.id}"]:checked`)].map(x => +x.value);
+    if (!own.value && !(own.applied && own.applied.length)) { st.textContent = "give your own answer"; st.className = "st bad"; return; }
+    if (!comment) { st.textContent = "a comment is required for “neither”"; st.className = "st bad"; return; }
+  }
+  S.answers[it.id] = {choice, own, confidence:val("cf") || null, comment, updated:new Date().toISOString()};
+  localStorage.setItem("adj_" + S.user, JSON.stringify(S.answers));
+  const y = $("#view").scrollTop;
+  render(); $("#view").scrollTop = y;
+  push();
+}
+</script>
+</body>
+</html>

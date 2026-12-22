@@ -266,12 +266,24 @@ function itemView(it) {
     <div class="actions"><button data-up="${it.id}">Update</button><span class="st" id="st-${it.id}">${a.updated ? "saved " + new Date(a.updated).toLocaleString() : "not answered yet"}</span></div>
   </div>`;
 }
+// material, then questions; a case with "# Program N" sections shows each program right before its question
+function body(C) {
+  const parts = String(C.evidence).split(/\n\n# Program (\d+)\n/);
+  const sec = {};
+  for (let k = 1; k < parts.length; k += 2) sec[parts[k]] = parts[k + 1];
+  const num = it => ((it.label || "").match(/^Program (\d+)$/) || [])[1];
+  if (parts.length < 3 || !items(C).every(it => num(it) in sec))
+    return `<div class="md">${md(C.evidence)}</div>${items(C).map(itemView).join("")}`;
+  const used = new Set(items(C).map(num));
+  const rest = Object.keys(sec).filter(n => !used.has(n)).map(n => `\n\n# Program ${n}\n${sec[n]}`).join("");
+  return `<div class="md">${md(parts[0] + rest)}</div>` + items(C).map(it =>
+    `<div class="md">${md(`# Program ${num(it)}\n${sec[num(it)]}`)}</div>${itemView(it)}`).join("");
+}
 function caseView(R, C) {
   const i = R.cases.indexOf(C);
   return `<h2>${esc(R.title)} · case ${esc(C.id.split("-").pop())}</h2><div class="sub">${esc(C.title)} · ${items(C).length} question(s)</div>
     ${C.rules ? `<details class="rules"><summary>Rules</summary><div class="md">${md(C.rules)}</div></details>` : ""}
-    <div class="md">${md(C.evidence)}</div>
-    ${items(C).map(itemView).join("")}
+    ${body(C)}
     <div class="nextbar">${i > 0 ? `<button data-go="${R.cases[i - 1].id}">← previous case</button>` : ""}
       ${i < R.cases.length - 1 ? `<button data-go="${R.cases[i + 1].id}">next case →</button>` : ""}</div>`;
 }

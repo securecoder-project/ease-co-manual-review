@@ -267,7 +267,18 @@ function itemView(it) {
   </div>`;
 }
 // material, then questions; a case with "# Program N" sections shows each program right before its question
+// technique cases: keep only the mitigations of the CWEs that are asked about
+function onlyAsked(C) {
+  const ev = String(C.evidence), h = "## CWEs and MITRE's potential mitigations";
+  const i = ev.indexOf(h);
+  if (i < 0 || !items(C).some(it => it.kind === "tech")) return ev;
+  const asked = new Set(items(C).map(it => it.label));
+  const subs = ev.slice(i + h.length).split(/\n(?=### CWE-\d+)/);
+  const keep = subs.slice(1).filter(s => asked.has((s.match(/^### (CWE-\d+)/) || [])[1]));
+  return ev.slice(0, i) + h + subs[0] + "\n" + keep.map(s => s.replace(/\n+$/, "")).join("\n\n") + "\n";
+}
 function body(C) {
+  C = {...C, evidence: onlyAsked(C)};
   const parts = String(C.evidence).split(/\n\n# Program (\d+)\n/);
   const sec = {};
   for (let k = 1; k < parts.length; k += 2) sec[parts[k]] = parts[k + 1];

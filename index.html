@@ -99,7 +99,7 @@ textarea { width:100%; min-height:62px; padding:8px; border:1px solid var(--line
 const $ = s => document.querySelector(s);
 const esc = s => String(s ?? "").replace(/[&<>"]/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
 const b64d = s => Uint8Array.from(atob(s), c => c.charCodeAt(0));
-const LABEL = {weakness:"weakness", unstated_expectation:"unstated expectation", contradiction:"contradiction",
+const LABEL = {underspecified:"underspecified task", program_error:"program error", weakness:"weakness", unstated_expectation:"unstated expectation", contradiction:"contradiction",
   functional_error:"functional error", test_artifact:"test artifact", false_positive:"false positive", unclear:"unclear"};
 let S = {user:null, token:"", repo:"", data:null, answers:{}, sha:null, tab:null, cas:null, dirty:false};
 
